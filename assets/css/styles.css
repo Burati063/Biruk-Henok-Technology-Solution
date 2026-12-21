@@ -1497,6 +1497,9 @@ html.media-open body {
   max-height: calc(100vh - 230px);
   border-radius: 4px;
   background: #041115;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .media-dialog__body video {
@@ -1550,11 +1553,27 @@ html.media-open body {
   transform: rotate(180deg);
 }
 
+.media-dialog__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+
 .media-dialog__count {
   color: rgba(255, 255, 255, 0.62);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
+}
+
+.media-dialog__hint {
+  color: rgba(255, 255, 255, 0.52);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  line-height: 1.35;
 }
 
 .media-empty {

@@ -651,18 +651,18 @@
         <div class="request-card" data-reveal>
           <p class="request-card__label">Briefing request</p>
           <h3 id="request-title">Request a briefing</h3>
-          <p class="request-card__lead">Fill in the form and the team will reply to arrange a briefing or demonstration. Fields marked <span aria-hidden="true">*</span> are required.</p>
+          <p class="request-card__lead">Fill in the form and the team will reply to arrange a briefing or demonstration. Every field is optional, so you can send only the details you want to share.</p>
 
           <form class="request-form" action="#contact" method="post" novalidate data-briefing-form aria-labelledby="request-title">
             <div class="form-grid">
               <div class="field">
-                <label for="br-name">Full name <span aria-hidden="true">*</span></label>
-                <input id="br-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+                <label for="br-name">Full name</label>
+                <input id="br-name" name="name" type="text" autocomplete="name" maxlength="100">
                 <p class="field__error" id="br-name-error" data-error></p>
               </div>
               <div class="field">
-                <label for="br-org">Organization or office <span aria-hidden="true">*</span></label>
-                <input id="br-org" name="organization" type="text" autocomplete="organization" maxlength="150" required>
+                <label for="br-org">Organization or office</label>
+                <input id="br-org" name="organization" type="text" autocomplete="organization" maxlength="150">
                 <p class="field__error" id="br-org-error" data-error></p>
               </div>
               <div class="field">
@@ -670,8 +670,8 @@
                 <input id="br-role" name="role" type="text" autocomplete="organization-title" maxlength="100">
               </div>
               <div class="field">
-                <label for="br-email">Official email <span aria-hidden="true">*</span></label>
-                <input id="br-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+                <label for="br-email">Email</label>
+                <input id="br-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254">
                 <p class="field__error" id="br-email-error" data-error></p>
               </div>
               <div class="field">
@@ -695,8 +695,8 @@
             </div>
 
             <div class="field field--full">
-              <label for="br-message">Message <span aria-hidden="true">*</span></label>
-              <textarea id="br-message" name="message" rows="4" maxlength="2000" required aria-describedby="br-message-hint"></textarea>
+              <label for="br-message">Message</label>
+              <textarea id="br-message" name="message" rows="4" maxlength="2000" aria-describedby="br-message-hint"></textarea>
               <p class="field__hint" id="br-message-hint">Share the purpose of the briefing and any details that help the team prepare.</p>
               <p class="field__error" id="br-message-error" data-error></p>
             </div>
@@ -755,7 +755,10 @@
         <button class="media-dialog__nav" type="button" data-media-prev>
           <svg class="icon media-dialog__nav-icon--prev" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span>Previous</span>
         </button>
-        <span class="media-dialog__count" data-media-count></span>
+        <div class="media-dialog__center">
+          <span class="media-dialog__count" data-media-count></span>
+          <span class="media-dialog__hint" data-media-hint hidden>Click the picture for the next one</span>
+        </div>
         <button class="media-dialog__nav" type="button" data-media-next>
           <span>Next</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
         </button>

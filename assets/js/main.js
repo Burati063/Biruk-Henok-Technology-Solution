@@ -196,11 +196,13 @@
     var mediaBody = mediaDialog.querySelector('[data-media-body]');
     var mediaFoot = mediaDialog.querySelector('[data-media-foot]');
     var mediaCount = mediaDialog.querySelector('[data-media-count]');
+    var mediaHint = mediaDialog.querySelector('[data-media-hint]');
     var mediaPrev = mediaDialog.querySelector('[data-media-prev]');
     var mediaNext = mediaDialog.querySelector('[data-media-next]');
     var mediaClose = mediaDialog.querySelector('[data-media-close]');
     var mediaConfig = config.projectMedia && typeof config.projectMedia === 'object' ? config.projectMedia : {};
     var mediaState = { kind: 'pictures', title: '', items: [], index: 0, opener: null };
+    var mediaLoad = 0;
     var svgNS = 'http://www.w3.org/2000/svg';
 
     /* Only media files stored under assets/ are accepted. */
@@ -265,6 +267,7 @@
     };
 
     var clearMediaBody = function () {
+      mediaLoad += 1;
       var video = mediaBody.querySelector('video');
       if (video) {
         try { video.pause(); } catch (error) { /* ignore */ }
@@ -303,23 +306,52 @@
     };
 
     var renderMedia = function () {
-      clearMediaBody();
       var item = mediaState.items[mediaState.index];
       var total = mediaState.items.length;
 
       if (!item) {
+        clearMediaBody();
         mediaBody.appendChild(buildVideoEmpty());
         if (mediaFoot) mediaFoot.hidden = true;
+        if (mediaHint) mediaHint.hidden = true;
         return;
       }
 
       if (mediaState.kind === 'pictures') {
-        var image = document.createElement('img');
-        image.src = item.src;
-        image.alt = item.alt;
-        image.decoding = 'async';
-        mediaBody.appendChild(image);
+        var image = mediaBody.querySelector('img');
+
+        if (!image) {
+          clearMediaBody();
+          image = document.createElement('img');
+          image.decoding = 'async';
+          image.alt = item.alt;
+          if (total > 1) image.title = 'Click for the next picture';
+          image.src = item.src;
+          mediaBody.appendChild(image);
+        } else {
+          /* Keep the current picture on screen until the next one is ready. */
+          var loadId = ++mediaLoad;
+          var swapImage = function () {
+            if (loadId !== mediaLoad || mediaState.kind !== 'pictures') return;
+            image.src = item.src;
+            image.alt = item.alt;
+          };
+          var preload = new Image();
+          preload.onload = swapImage;
+          preload.onerror = swapImage;
+          preload.src = item.src;
+        }
+
+        /* Warm up the next picture so the next click is instant. */
+        if (total > 1) {
+          var ahead = mediaState.items[(mediaState.index + 1) % total];
+          if (ahead && ahead.src) {
+            var warm = new Image();
+            warm.src = ahead.src;
+          }
+        }
       } else {
+        clearMediaBody();
         var video = document.createElement('video');
         video.controls = true;
         video.playsInline = true;
@@ -334,6 +366,7 @@
       }
 
       if (mediaFoot) mediaFoot.hidden = total < 2;
+      if (mediaHint) mediaHint.hidden = mediaState.kind !== 'pictures' || total < 2;
       if (mediaCount) mediaCount.textContent = (mediaState.index + 1) + ' / ' + total;
     };
 
@@ -362,6 +395,8 @@
     };
 
     mediaDialog.addEventListener('close', function () {
+      /* A quick close and reopen can fire this event late. Keep the new content. */
+      if (mediaDialog.open) return;
       clearMediaBody();
       document.documentElement.classList.remove('media-open');
       if (mediaState.opener && typeof mediaState.opener.focus === 'function') mediaState.opener.focus();
@@ -379,8 +414,38 @@
     if (mediaPrev) mediaPrev.addEventListener('click', function () { stepMedia(-1); });
     if (mediaNext) mediaNext.addEventListener('click', function () { stepMedia(1); });
 
+    var backdropPress = false;
+
+    mediaDialog.addEventListener('pointerdown', function (event) {
+      backdropPress = event.target === mediaDialog;
+    });
+
+    /* Click a picture to go to the next one and keep the viewer open. */
+    mediaBody.addEventListener('click', function (event) {
+      if (mediaState.kind !== 'pictures' || mediaState.items.length < 2) return;
+      if (event.target && event.target.tagName === 'IMG') stepMedia(1);
+    });
+
+    /* Swipe left or right on a touch screen to move through the pictures. */
+    var touchStart = null;
+    mediaBody.addEventListener('touchstart', function (event) {
+      if (mediaState.kind !== 'pictures' || event.touches.length !== 1) {
+        touchStart = null;
+        return;
+      }
+      touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }, { passive: true });
+    mediaBody.addEventListener('touchend', function (event) {
+      if (!touchStart || event.changedTouches.length !== 1) return;
+      var dx = event.changedTouches[0].clientX - touchStart.x;
+      var dy = event.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) stepMedia(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
     mediaDialog.addEventListener('click', function (event) {
-      if (event.target === mediaDialog) closeMedia();
+      if (event.target === mediaDialog && backdropPress) closeMedia();
+      backdropPress = false;
     });
 
     mediaDialog.addEventListener('keydown', function (event) {
@@ -402,6 +467,9 @@
     /* Only same-origin paths or HTTPS endpoints are accepted. */
     var endpoint = typeof config.contactEndpoint === 'string' ? config.contactEndpoint.trim() : '';
     if (endpoint && endpoint.charAt(0) !== '/' && !/^https:\/\//i.test(endpoint)) endpoint = '';
+
+    /* Optional Web3Forms access key. When set, the form sends mail straight to contactEmail. */
+    var web3Key = typeof config.web3formsAccessKey === 'string' ? config.web3formsAccessKey.trim().slice(0, 100) : '';
 
     var statusEl = form.querySelector('[data-form-status]');
     var submitBtn = form.querySelector('[data-submit]');
@@ -443,16 +511,13 @@
       'br-message': 2000
     };
 
-    var requiredFields = [
-      { id: 'br-name', message: 'Please enter your full name.' },
-      { id: 'br-org', message: 'Please enter your organization or office.' },
+    /* Every field is optional. A filled email address must still be valid. */
+    var optionalChecks = [
       {
         id: 'br-email',
-        message: 'Please enter your official email address.',
         validate: function (value) { return value.length <= 254 && emailPattern.test(value); },
-        invalidMessage: 'Please enter a valid email address.'
-      },
-      { id: 'br-message', message: 'Please add a short message about your request.' }
+        invalidMessage: 'Please enter a valid email address, or leave the field empty.'
+      }
     ];
 
     var setStatus = function (kind, text) {
@@ -475,13 +540,11 @@
       return value;
     };
 
-    var checkField = function (rule) {
+    var checkOptional = function (rule) {
       var input = document.getElementById(rule.id);
       if (!input) return true;
       var value = readField(rule.id);
-      var message = '';
-      if (!value) message = rule.message;
-      else if (rule.validate && !rule.validate(value)) message = rule.invalidMessage || rule.message;
+      var message = value && rule.validate && !rule.validate(value) ? rule.invalidMessage || '' : '';
       setFieldError(input, message);
       return !message;
     };
@@ -502,18 +565,16 @@
     };
 
     var buildRequestText = function (data) {
-      var lines = [
-        'Briefing request',
-        '',
-        'Name: ' + data.name,
-        'Organization or office: ' + data.organization
-      ];
+      var lines = ['Briefing request', ''];
+      if (data.name) lines.push('Name: ' + data.name);
+      if (data.organization) lines.push('Organization or office: ' + data.organization);
       if (data.role) lines.push('Role or title: ' + data.role);
-      lines.push('Email: ' + data.email);
+      if (data.email) lines.push('Email: ' + data.email);
       if (data.phone) lines.push('Phone: ' + data.phone);
       if (data.format) lines.push('Preferred format: ' + data.format);
       if (data.date) lines.push('Preferred date: ' + data.date);
-      lines.push('', 'Message:', data.message);
+      if (data.message) lines.push('', 'Message:', data.message);
+      if (lines.length === 2) lines.push('No details were filled in.');
       return lines.join('\n');
     };
 
@@ -539,11 +600,11 @@
       });
     };
 
-    requiredFields.forEach(function (rule) {
+    optionalChecks.forEach(function (rule) {
       var input = document.getElementById(rule.id);
       if (!input) return;
       input.addEventListener('input', function () {
-        if (input.getAttribute('aria-invalid') === 'true') checkField(rule);
+        if (input.getAttribute('aria-invalid') === 'true') checkOptional(rule);
       });
     });
 
@@ -568,51 +629,81 @@
         return;
       }
 
-      var firstInvalid = null;
-      requiredFields.forEach(function (rule) {
-        if (!checkField(rule) && !firstInvalid) firstInvalid = document.getElementById(rule.id);
+      var badEmail = null;
+      optionalChecks.forEach(function (rule) {
+        if (!checkOptional(rule) && !badEmail) badEmail = document.getElementById(rule.id);
       });
 
-      if (firstInvalid) {
-        setStatus('error', 'Please check the highlighted fields and try again.');
-        firstInvalid.focus();
+      if (badEmail) {
+        setStatus('error', 'Please check the highlighted field and try again.');
+        badEmail.focus();
         return;
       }
 
       var data = collectRequest();
       lastRequestText = buildRequestText(data);
       if (copyBtn) copyBtn.hidden = false;
+      var requestSubject = subject + (data.organization ? ' — ' + data.organization : '');
 
-      if (endpoint) {
+      if (web3Key || endpoint) {
         var originalLabel = submitLabel ? submitLabel.textContent : '';
         if (submitBtn) submitBtn.disabled = true;
         if (submitLabel) submitLabel.textContent = 'Sending request…';
         setStatus('', '');
 
-        var payload = {
-          name: data.name,
-          organization: data.organization,
-          role: data.role,
-          email: data.email,
-          phone: data.phone,
-          date: data.date,
-          format: data.format,
-          message: data.message,
-          _subject: subject + ' — ' + data.organization
-        };
+        var sendUrl;
+        var payload;
 
-        fetch(endpoint, {
+        if (web3Key) {
+          sendUrl = 'https://api.web3forms.com/submit';
+          payload = {
+            access_key: web3Key,
+            subject: requestSubject,
+            from_name: 'Portfolio briefing request',
+            name: data.name || 'Not provided',
+            organization: data.organization || 'Not provided',
+            role: data.role || 'Not provided',
+            email: data.email || 'Not provided',
+            phone: data.phone || 'Not provided',
+            preferred_format: data.format || 'No preference',
+            preferred_date: data.date || 'Not specified',
+            message: data.message || 'No message text was entered.',
+            botcheck: ''
+          };
+          if (data.email) payload.replyto = data.email;
+        } else {
+          sendUrl = endpoint;
+          payload = {
+            name: data.name,
+            organization: data.organization,
+            role: data.role,
+            email: data.email,
+            phone: data.phone,
+            date: data.date,
+            format: data.format,
+            message: data.message,
+            _subject: requestSubject
+          };
+        }
+
+        fetch(sendUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload)
         }).then(function (response) {
-          if (!response.ok) throw new Error('Request failed with status ' + response.status);
+          return response.json().catch(function () { return {}; }).then(function (body) {
+            if (!response.ok || body.success === false) {
+              throw new Error(typeof body.message === 'string' && body.message ? body.message : 'Request failed with status ' + response.status);
+            }
+            return body;
+          });
+        }).then(function () {
           form.reset();
           lastRequestText = '';
           if (copyBtn) copyBtn.hidden = true;
-          setStatus('success', 'Thank you. Your briefing request has been sent. The team will reply by email.');
+          setStatus('success', 'Thank you. Your message has been sent to the team by email.');
         }).catch(function () {
-          setStatus('error', 'The request could not be sent. Try again, or use "Copy request" and send the details to the team directly.');
+          setStatus('error', 'The message could not be sent. Try again, or use "Copy request" and send the details to ' + (email || 'the team') + '.');
         }).then(function () {
           if (submitBtn) submitBtn.disabled = false;
           if (submitLabel) submitLabel.textContent = originalLabel;
@@ -622,7 +713,7 @@
 
       if (email) {
         window.location.href = 'mailto:' + email
-          + '?subject=' + encodeURIComponent(subject + ' — ' + data.organization)
+          + '?subject=' + encodeURIComponent(requestSubject)
           + '&body=' + encodeURIComponent(lastRequestText);
         setStatus('info', 'Your email app should open with the request ready to send. If it does not open, use "Copy request" and send the details to ' + email + '.');
         return;

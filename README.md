@@ -21,7 +21,7 @@ Then visit `http://localhost:8080`.
 | `assets/css/fonts.css` | Self-hosted IBM Plex font faces |
 | `assets/js/boot.js` | Adds the `js` page class (external file so the page can use a strict script policy) |
 | `assets/js/main.js` | Filter, mobile menu, reveal effects, contact buttons, project media viewer, secure briefing form, print |
-| `assets/js/site-config.js` | Contact email, phone, optional form endpoint, and project pictures and videos |
+| `assets/js/site-config.js` | Contact email, phone, Web3Forms key or form endpoint, and project pictures and videos |
 | `assets/img/logo-bh.svg` | BH hexagon logo (header, footer, briefing card, favicon) |
 | `assets/img/*.jpg` | Project card images |
 | `assets/media/<project>/` | Project screenshots and videos shown from the **Pictures** and **Videos** buttons |
@@ -31,13 +31,22 @@ Then visit `http://localhost:8080`.
 
 ## Turn on the briefing request form
 
-The form on the Contact section validates the fields and marks required ones. It then uses one of three paths:
+Every field in the Contact form is optional, so a visitor can send a request with only the details they want to share. A filled email address must still have a valid format. The form uses one of these paths:
 
-1. **Form endpoint (sends directly from the page).** Set `contactEndpoint` in `assets/js/site-config.js` to a form service URL, such as a Formspree form URL. Only same-origin paths and `https://` URLs are accepted. The form sends the request there with JavaScript and shows a success message.
-2. **Email app.** Set `contactEmail`. The form opens the visitor's email app with the request filled in and addressed to that inbox.
-3. **Copy request.** If neither is set, the form asks the visitor to use **Copy request** and send the details manually. A **Copy request** button also appears in the other paths as a fallback.
+1. **Web3Forms (sends directly to the inbox).** Set `web3formsAccessKey` in `assets/js/site-config.js`. The form posts the message to Web3Forms, and Web3Forms emails it to the inbox linked to that key.
+2. **Other form endpoint.** Set `contactEndpoint` to a form service URL, such as a Formspree form URL. Only same-origin paths and `https://` URLs are accepted. This path is used only when `web3formsAccessKey` is empty.
+3. **Email app.** If no service is set and `contactEmail` is set, the form opens the visitor's email app with the message filled in and addressed to that inbox.
+4. **Copy request.** If nothing is set, the form asks the visitor to use **Copy request** and send the details manually. A **Copy request** button also appears in the other paths as a fallback.
 
-The site is set up with `contactEmail: "birukkass4@gmail.com"` and no form endpoint. The form opens the visitor's email app with the request addressed to that inbox. To change the inbox, edit `contactEmail` in `assets/js/site-config.js`.
+### Connect the form to birukkass4@gmail.com (Web3Forms, free)
+
+1. Open https://web3forms.com and enter `birukkass4@gmail.com`.
+2. Check that Gmail inbox for the access key. Copy the key.
+3. Paste it into `assets/js/site-config.js` as `web3formsAccessKey: "your-access-key",`.
+4. Commit and push the change. Vercel deploys the site again automatically.
+5. Open the live site, send a test request from the Contact form, and check the Gmail inbox.
+
+The free plan allows 250 messages per month. The access key is public by design; it only routes mail to the inbox it was made for. The site currently has no key, so the form opens the visitor's email app addressed to `birukkass4@gmail.com` until the key is added. To change the inbox, edit `contactEmail` in `assets/js/site-config.js`.
 
 Example:
 
@@ -45,6 +54,7 @@ Example:
 window.PORTFOLIO_CONFIG = {
   contactEmail: "birukkass4@gmail.com",
   contactPhone: "",
+  web3formsAccessKey: "your-access-key",
   contactEndpoint: "",
   briefingSubject: "Request for briefing: Government and law enforcement systems portfolio"
 };
@@ -55,7 +65,7 @@ window.PORTFOLIO_CONFIG = {
 ## Form security
 
 - Every text field is cleaned before use: control characters and angle brackets are removed, spaces are collapsed, and values are capped by length (also set with `maxlength` in the HTML).
-- Email, date, and format values are checked against strict patterns and allowed lists before sending.
+- A filled email address is checked against a strict pattern. Date and format values are checked against strict patterns and allowed lists before sending.
 - A hidden honeypot field blocks simple form bots.
 - The form never inserts user input as HTML. Values go out only as URL-encoded text (`mailto:`) or JSON (`fetch`).
 - The media viewer accepts only files under `assets/` and builds image and video elements with DOM APIs. No HTML from the config is inserted.
@@ -86,7 +96,7 @@ Current layout:
 - Screenshots are WebP files, resized to 1600 px wide at most to keep the site fast. Videos are MP4 (H.264).
 - Store all media files under `assets/`. The viewer accepts only ASCII paths that start with `assets/` (letters, digits, `.`, `_`, `/`, `-`), and the site's Content Security Policy loads media only from this site.
 - `assets/assets/` holds the original attachments. Do not link to files in it directly: names with spaces or non-ASCII characters are rejected by the viewer. Copy and rename new files into `assets/media/<key>/` and add them to `projectMedia`.
-- The gallery supports **Previous**, **Next**, the arrow keys, wrap-around, **Escape** to close, and a return of focus to the button that opened it.
+- The gallery keeps the current picture visible until the next one has loaded. To move through all pictures and keep the viewer open, click the picture, use **Next** / **Previous**, press the arrow keys, or swipe left / right on a touch screen. The gallery wraps around after the last picture. **Escape** closes it and returns focus to the button that opened it.
 
 ## Content notes
 

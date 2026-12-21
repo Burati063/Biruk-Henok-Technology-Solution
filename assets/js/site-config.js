@@ -1,11 +1,15 @@
 /**
  * Contact, briefing form, and project media options for the portfolio site.
  *
- * contactEmail: the team inbox. The request form opens the visitor's email app
- *   with the request addressed to this value. Contact buttons also use it.
+ * contactEmail: the team inbox. Contact buttons use it. If no form service is
+ *   set, the request form opens the visitor's email app addressed to this value.
  * contactPhone: optional phone number for the "Call the team" button.
- * contactEndpoint: optional form service URL (for example a Formspree form URL).
- *   When set, the request form sends the request there directly.
+ * web3formsAccessKey: optional key from https://web3forms.com for the inbox in
+ *   contactEmail. When set, the request form sends the message straight to that
+ *   inbox. Get the key: open https://web3forms.com, enter the inbox address, and
+ *   copy the access key from the email. The key is public by design.
+ * contactEndpoint: optional other form service URL (for example a Formspree URL).
+ *   Used only when web3formsAccessKey is empty.
  *
  * projectMedia: pictures and videos for each project card.
  *   Keys match the data-project value on each card in index.html:
@@ -23,6 +27,7 @@
 window.PORTFOLIO_CONFIG = {
   contactEmail: "birukkass4@gmail.com",
   contactPhone: "",
+  web3formsAccessKey: "",
   contactEndpoint: "",
   briefingSubject: "Request for briefing: Government and law enforcement systems portfolio",
   projectMedia: {
