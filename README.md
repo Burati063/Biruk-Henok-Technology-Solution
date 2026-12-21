@@ -46,7 +46,7 @@ Every field in the Contact form is optional, so a visitor can send a request wit
 4. Commit and push the change. Vercel deploys the site again automatically.
 5. Open the live site, send a test request from the Contact form, and check the Gmail inbox.
 
-The free plan allows 250 messages per month. The access key is public by design; it only routes mail to the inbox it was made for. The site currently has no key, so the form opens the visitor's email app addressed to `birukkass4@gmail.com` until the key is added. To change the inbox, edit `contactEmail` in `assets/js/site-config.js`.
+The free plan allows 250 messages per month. The access key is public by design; it only routes mail to the inbox it was made for. The site is connected with a Web3Forms access key for `birukkass4@gmail.com`, so the form sends messages directly to that inbox. If you remove the key, the form opens the visitor's email app instead. To change the inbox, edit `contactEmail` in `assets/js/site-config.js` and get a new key for it.
 
 Example:
 

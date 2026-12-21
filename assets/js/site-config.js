@@ -27,7 +27,7 @@
 window.PORTFOLIO_CONFIG = {
   contactEmail: "birukkass4@gmail.com",
   contactPhone: "",
-  web3formsAccessKey: "",
+  web3formsAccessKey: "6fe00112-0eec-46e6-a0e9-d96d5a787d2c",
   contactEndpoint: "",
   briefingSubject: "Request for briefing: Government and law enforcement systems portfolio",
   projectMedia: {

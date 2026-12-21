@@ -329,17 +329,26 @@
           image.src = item.src;
           mediaBody.appendChild(image);
         } else {
-          /* Keep the current picture on screen until the next one is ready. */
+          /* Build the next picture off screen and swap it in when it is ready.
+             The old picture stays visible, so there is no blank or reload flash. */
           var loadId = ++mediaLoad;
-          var swapImage = function () {
+          var nextImage = document.createElement('img');
+          nextImage.alt = item.alt;
+          nextImage.decoding = 'async';
+          if (total > 1) nextImage.title = 'Click for the next picture';
+          var showNext = function () {
             if (loadId !== mediaLoad || mediaState.kind !== 'pictures') return;
-            image.src = item.src;
-            image.alt = item.alt;
+            if (image.parentNode === mediaBody) mediaBody.replaceChild(nextImage, image);
+            else mediaBody.appendChild(nextImage);
           };
-          var preload = new Image();
-          preload.onload = swapImage;
-          preload.onerror = swapImage;
-          preload.src = item.src;
+          var revealNext = function () {
+            if (loadId !== mediaLoad) return;
+            if (typeof nextImage.decode === 'function') nextImage.decode().then(showNext, showNext);
+            else showNext();
+          };
+          nextImage.onload = revealNext;
+          nextImage.onerror = revealNext;
+          nextImage.src = item.src;
         }
 
         /* Warm up the next picture so the next click is instant. */
