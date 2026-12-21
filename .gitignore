@@ -3,5 +3,6 @@ assets/assets/
 
 # Local editor and Vercel state
 .vercel/
+*.log
 .DS_Store
 Thumbs.db
