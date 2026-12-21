@@ -80,7 +80,7 @@ window.PORTFOLIO_CONFIG = {
 - **Project images** are in `assets/img/`. Each card has a `<figure class="project__media">` with its image and alt text. Images are hidden in print.
 - **Pictures and videos** open from the **Pictures** and **Videos** buttons at the bottom of each project card. The first picture is always the card image. Screenshots and videos come from `projectMedia` in `assets/js/site-config.js` (see below).
 - **Videos** are shown only for ABIS and the AFIS-Like Good Conduct Certificate & Fingerprint Booking Portal. The other systems have no Videos button.
-- **EFP Visitor Management System** has no picture and no media buttons.
+- **EFP Visitor Management System** has a card picture from `assets/img/visitor.jpg` and no media buttons (no screenshots or video yet).
 - **Technical skills** are in the `.skills` block in `index.html`. Each skill is an `li` with a text label and a `use` reference to an inline icon in the SVG sprite at the top of the page. Edit the labels and lists as needed; add or replace a sprite symbol when a skill changes.
 - **Dates** appear in the hero card ("December 2026") and footer ("Last updated December 2026").
 
@@ -90,7 +90,7 @@ The **Pictures** and **Videos** buttons read from `projectMedia` inside `assets/
 
 Current layout:
 
-- **Pictures:** `fms`, `sels`, `logistics`, `suspect`, `abis`, `crims`, `afis`, and `cib` show screenshots from `assets/media/<key>/`. `visitor` has no picture and no buttons.
+- **Pictures:** `fms`, `sels`, `logistics`, `suspect`, `abis`, `crims`, `afis`, and `cib` show screenshots from `assets/media/<key>/`. `visitor` has a card picture only and no buttons.
 - **Videos:** only `abis` (`assets/media/abis/abis-demo.mp4`) and `afis` (`assets/media/afis/desktop-biometric-intake.mp4`) show a Videos button. The other cards have no Videos button.
 - The card image is always the first picture in the Pictures viewer. Each item in `images` is added after it. Always give each picture a short `alt` text.
 - Screenshots are WebP files, resized to 1600 px wide at most to keep the site fast. Videos are MP4 (H.264).

@@ -20,7 +20,7 @@
  * Current set:
  *   Pictures: fms, sels, logistics, suspect, abis, crims, afis, cib.
  *   Videos: abis and afis only.
- *   EFP Visitor Management System (visitor): no picture and no media buttons.
+ *   EFP Visitor Management System (visitor): card picture only; no Pictures button or video.
  *
  * Leave a value empty ("") or a list empty to turn that option off.
  */
