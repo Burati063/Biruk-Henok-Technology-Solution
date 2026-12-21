@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="54" y2="56">
+      <stop offset="0" stop-color="#f8e4b4"/>
+      <stop offset="0.5" stop-color="#dcb467"/>
+      <stop offset="1" stop-color="#9a722e"/>
+    </linearGradient>
+    <linearGradient id="n" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#174954"/>
+      <stop offset="1" stop-color="#041216"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 2.6 57 16.9v30.2L32 61.4 7 47.1V16.9L32 2.6Z" fill="url(#n)" stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M32 7.6 52.4 19.3v25.4L32 56.4 11.6 44.7V19.3L32 7.6Z" fill="none" stroke="#e3c07c" stroke-opacity="0.4" stroke-width="0.9"/>
+  <g fill="none" stroke="url(#g)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.8 21.4h6a4.7 4.7 0 0 1 0 9.4h-6"/>
+    <path d="M26.8 30.8h3.2a5.5 5.5 0 0 1 0 11h-9.2"/>
+    <path d="M20.8 21.4v20.4"/>
+    <path d="M37.6 21.4v20.4"/>
+    <path d="M48.8 21.4v20.4"/>
+    <path d="M37.6 31.4h11.2"/>
+  </g>
+</svg>

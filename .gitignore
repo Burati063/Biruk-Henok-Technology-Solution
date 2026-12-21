@@ -1,0 +1,7 @@
+# Local source attachments. Published copies live in assets/media/.
+assets/assets/
+
+# Local editor and Vercel state
+.vercel/
+.DS_Store
+Thumbs.db

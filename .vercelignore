@@ -1,0 +1,5 @@
+assets/assets
+README.md
+.gitignore
+.vercelignore
+*.log
